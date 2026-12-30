@@ -1,0 +1,36 @@
+name = ".NET / Memory Diagnostics"
+description = "Garbage collection (.NET Framework only) alongside system memory pressure"
+interval_ms = 1000
+history = 300
+
+[graph]
+y_axis = "fixed"
+y_min = 0.0
+y_max = 100.0
+anomaly_bands = true
+
+[[counters]]
+path = '\.NET CLR Memory(_Global_)\% Time in GC'
+scale = 1.0
+
+[[counters]]
+path = '\.NET CLR Memory(_Global_)\# Bytes in all Heaps'
+
+[[counters]]
+path = '\.NET CLR Memory(_Global_)\Allocated Bytes/sec'
+
+[[counters]]
+path = '\.NET CLR Exceptions(_Global_)\# of Exceps Thrown / sec'
+
+[[counters]]
+path = '\Memory\Available MBytes'
+
+[[counters]]
+path = '\Memory\% Committed Bytes In Use'
+scale = 1.0
+
+[[counters]]
+path = '\Memory\Pages/sec'
+
+[[counters]]
+path = '\Memory\Pool Nonpaged Bytes'

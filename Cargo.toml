@@ -1,0 +1,34 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/perfmon-bench",
+    "crates/perfmon-export",
+    "crates/perfmon-pdh",
+    "crates/perfmon-ui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/asthanarht/perfmon-rs"
+
+[workspace.dependencies]
+perfmon-pdh = { path = "crates/perfmon-pdh" }
+perfmon-export = { path = "crates/perfmon-export" }
+crossbeam-channel = "0.5"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+# Drawing fifty lines ten times a second is the busiest work in the program,
+# and "s" leaves its loops unvectorised.
+[profile.release.package.perfmon-ui]
+opt-level = 3

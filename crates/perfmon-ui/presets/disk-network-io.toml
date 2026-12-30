@@ -1,0 +1,34 @@
+name = "Disk & Network I/O"
+description = "Throughput, latency and queueing for storage and network"
+interval_ms = 1000
+history = 300
+
+[graph]
+y_axis = "fixed"
+y_min = 0.0
+y_max = 100.0
+anomaly_bands = true
+
+[[counters]]
+path = '\PhysicalDisk(_Total)\Disk Read Bytes/sec'
+
+[[counters]]
+path = '\PhysicalDisk(_Total)\Disk Write Bytes/sec'
+
+[[counters]]
+path = '\PhysicalDisk(_Total)\Avg. Disk sec/Read'
+
+[[counters]]
+path = '\PhysicalDisk(_Total)\Avg. Disk sec/Write'
+
+[[counters]]
+path = '\PhysicalDisk(_Total)\Current Disk Queue Length'
+
+[[counters]]
+path = '\Network Interface(*)\Bytes Received/sec'
+
+[[counters]]
+path = '\Network Interface(*)\Bytes Sent/sec'
+
+[[counters]]
+path = '\TCPv4\Segments Retransmitted/sec'

@@ -1,0 +1,3 @@
+# The LLVM-MinGW targets otherwise need libunwind.dll next to the executable.
+[target.'cfg(all(windows, target_env = "gnu", target_abi = "llvm"))']
+rustflags = ["-C", "target-feature=+crt-static"]

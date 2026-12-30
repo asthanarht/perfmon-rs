@@ -1,0 +1,30 @@
+name = "General System"
+description = "CPU, memory, disk and network at a glance"
+interval_ms = 1000
+history = 300
+
+[graph]
+y_axis = "fixed"
+y_min = 0.0
+y_max = 100.0
+anomaly_bands = true
+
+[[counters]]
+path = '\Processor(_Total)\% Processor Time'
+scale = 1.0
+
+[[counters]]
+path = '\Memory\% Committed Bytes In Use'
+scale = 1.0
+
+[[counters]]
+path = '\PhysicalDisk(_Total)\Disk Bytes/sec'
+
+[[counters]]
+path = '\Network Interface(*)\Bytes Total/sec'
+
+[[counters]]
+path = '\System\Processor Queue Length'
+
+[[counters]]
+path = '\System\Context Switches/sec'
