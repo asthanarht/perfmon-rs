@@ -11,7 +11,7 @@
 | All counters are missing or wrong, in Performance Monitor too | The Windows counter registry may be damaged. `lodctr /R`, run as administrator, rebuilds it |
 | No .NET values | Those counters exist only for .NET Framework programs |
 | Streaming fails | **Test URL** shows the reply of the server |
-| "Credentials are refused" over `http` | Use `https`, or `--allow-insecure-http` on a network you trust |
+| "Anyone on the network could read the credentials" | Use `https`, or `--allow-insecure-http` on a network you trust |
 | A schedule did not run | You must be signed in and the computer awake. Look for the task under `\perfmon-rs` in Task Scheduler |
 | No processes when replaying | CSV and `.blg` files do not hold them. Record JSON |
 

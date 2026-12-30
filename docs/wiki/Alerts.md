@@ -47,7 +47,7 @@ Run it without a window:
 perfmon-rs --headless --profile low-memory.toml -o memory.csv
 ```
 
-A line in `alerts.log` then looks like this:
+A line in `alerts.log` then looks like this, for example:
 
 ```text
 2026-12-29 20:18:19 \Memory\Available MBytes is below 500 (412), top process chrome.exe

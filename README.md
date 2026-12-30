@@ -6,7 +6,7 @@ A native Windows performance monitor in Rust. It is a modern alternative to Perf
 
 ![Finding what is slowing down a PC with perfmon-rs](docs/images/demo.gif)
 
-[Download](https://github.com/asthanarht/perfmon-rs/releases/latest) · [Watch the demo with captions (MP4)](https://github.com/asthanarht/perfmon-rs/releases/latest/download/perfmon-rs-demo.mp4) · [Read the wiki](https://github.com/asthanarht/perfmon-rs/wiki)
+[Download](https://github.com/asthanarht/perfmon-rs/releases/latest) · [Watch the demo with captions (MP4)](https://github.com/asthanarht/perfmon-rs/releases/latest/download/perfmon-rs-demo.mp4) · [Read the guide](docs/wiki/Home.md)
 
 ## Features
 

@@ -16,6 +16,8 @@ A profile is a text file with counters, graph settings, alerts and stream settin
 ## Smallest profile
 
 ```toml
+name = "Processor"
+
 [[counters]]
 path = '\Processor(_Total)\% Processor Time'
 ```

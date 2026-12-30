@@ -70,13 +70,14 @@ $log.processes | ForEach-Object { $_.top_cpu } | Group-Object name | ForEach-Obj
     Process = $_.Name
     PeakCpu = ($_.Group | Measure-Object cpu_percent -Maximum).Maximum
   }
-} | Sort-Object PeakCpu -Descending | Select-Object -First 4
+} | Sort-Object PeakCpu -Descending | Select-Object -First 5
 ```
 
 ```text
 Process            PeakCpu
 -------            -------
 MsMpEng.exe           7.19
+SenseCE.exe           5.23
 chrome.exe            4.78
 msedgewebview2.exe    4.40
 dwm.exe               2.90
