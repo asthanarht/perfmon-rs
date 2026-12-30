@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Computers</title>
+<style>
+  :root { color-scheme: light; --ink: #1c2430; --soft: #596475; --line: #dde2ea; --blue: #1f63d6; --amber: #b45309; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 16px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #fff; padding: 24px 28px; }
+  header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
+  h1 { font-size: 26px; font-weight: 600; }
+  h2 { font-size: 17px; font-weight: 600; margin: 22px 0 6px; }
+  .state { color: var(--soft); }
+  .state::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #15803d; margin-right: 7px; }
+  .late { color: #b42318; }
+  .late::before { background: #b42318; }
+  .counter { border-top: 1px solid var(--line); padding: 12px 0 8px; }
+  .counter div { display: flex; justify-content: space-between; align-items: baseline; }
+  .now { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  svg { display: block; width: 100%; height: 92px; }
+  path { fill: none; stroke: var(--blue); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  rect { fill: #f59e0b; opacity: .28; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 400; color: var(--soft); font-size: 14px; }
+  th, td { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td { font-variant-numeric: tabular-nums; }
+  td strong { color: var(--amber); }
+  .problem { margin-bottom: 14px; }
+  .empty { color: var(--soft); }
+</style>
+<main><p class="empty">Waiting for the first samples…</p></main>
+<script>
+const WINDOW = 120, SVG = "http://www.w3.org/2000/svg";
+const main = document.querySelector("main");
+
+// Text from the network is only ever set as text, never as HTML.
+function el(name, text, className) {
+  const e = document.createElement(name);
+  if (text !== undefined) e.textContent = text;
+  if (className) e.className = className;
+  return e;
+}
+const seconds = s => Date.parse(s.timestamp_utc) / 1000;
+const clock = t => new Date(t * 1000).toLocaleTimeString("en-GB");
+const label = path => path.replace(/^\\/, "").replace(/\\/, ": ");
+const isPercent = path => path.includes("%");
+const format = (path, v) => v == null ? "–"
+  : v.toLocaleString("en", { maximumFractionDigits: v < 100 ? 1 : 0 }) + (isPercent(path) ? " %" : "");
+
+function chart(path, samples, end) {
+  const points = samples.map(s => [seconds(s), s.counters[path]]);
+  const top = isPercent(path) ? 100 : Math.max(1, ...points.map(p => p[1] ?? 0)) * 1.1;
+  const x = t => 100 * (1 - (end - t) / WINDOW), y = v => 99 - 98 * Math.min(v, top) / top;
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("preserveAspectRatio", "none");
+  for (const s of samples) {
+    if (!s.anomalies?.some(a => a.counter === path)) continue;
+    const band = document.createElementNS(SVG, "rect");
+    const box = { x: x(seconds(s) - .5), y: 0, width: 100 / WINDOW, height: 100 };
+    for (const [k, v] of Object.entries(box)) band.setAttribute(k, v);
+    svg.append(band);
+  }
+  let line = "", last = null;
+  for (const [t, v] of points) {
+    if (v == null) { last = null; continue; }
+    line += `${last !== null && t - last < 4 ? "L" : "M"}${x(t)} ${y(v)}`;
+    last = t;
+  }
+  const p = document.createElementNS(SVG, "path");
+  p.setAttribute("d", line);
+  svg.append(p);
+  return svg;
+}
+
+// Which list of processes explains a counter, and the figure to rank and show.
+const KINDS = [
+  [/^\\(Physical|Logical)Disk/, "io", "io_bytes_per_sec", v => (v / 1e6).toFixed(1) + " MB/s"],
+  [/^\\Memory/, "memory", "working_set_bytes", v => (v / 1e9).toFixed(1) + " GB"],
+  [/./, "cpu", "cpu_percent", v => v.toFixed(0) + " %"],
+];
+
+// Unusual readings of a counter less than 10 seconds apart are one event.
+function events(samples) {
+  const all = [], open = {};
+  for (const s of samples) for (const a of s.anomalies ?? []) {
+    const t = seconds(s);
+    let e = open[a.counter];
+    if (!e || t - e.end > 10) all.push(e = open[a.counter] = { start: t, counter: a.counter, z: 0, used: -1 });
+    e.end = t;
+    if (Math.abs(a.z_score) > e.z) { e.z = Math.abs(a.z_score); e.value = a.value; }
+    const [, list, figure, show] = KINDS.find(k => k[0].test(a.counter));
+    const top = s.top_processes?.[list]?.[0];
+    if (top && top[figure] > e.used) { e.used = top[figure]; e.process = top.name; e.share = show(top[figure]); }
+  }
+  return all.reverse();
+}
+
+function computer(name, samples) {
+  const now = Date.now() / 1000, latest = samples.at(-1), late = now - seconds(latest);
+  const section = el("section"), header = el("header");
+  header.append(el("h1", name), late > 8
+    ? el("span", `No data for ${Math.round(late)} seconds`, "state late") : el("span", "Live", "state"));
+  section.append(header);
+  for (const path of Object.keys(latest.counters)) {
+    const box = el("div", undefined, "counter"), row = el("div");
+    row.append(el("span", label(path)), el("span", format(path, latest.counters[path]), "now"));
+    box.append(row, chart(path, samples, now));
+    section.append(box);
+  }
+  section.append(el("h2", "Unusual readings"));
+  const list = events(samples).slice(0, 5);
+  if (!list.length) {
+    section.append(el("p", "None in the last 2 minutes", "empty"));
+    return section;
+  }
+  const table = el("table"), head = el("tr");
+  for (const h of ["Time", "Counter", "Reading", "Top process"]) head.append(el("th", h));
+  table.append(head);
+  for (const e of list) {
+    const row = el("tr"), who = el("td");
+    if (e.process) who.append(el("strong", e.process), ` ${e.share}`);
+    row.append(el("td", clock(e.start)), el("td", label(e.counter)), el("td", format(e.counter, e.value)), who);
+    table.append(row);
+  }
+  section.append(table);
+  return section;
+}
+
+let shown = [];
+async function refresh() {
+  let problem = [];
+  try {
+    shown = Object.entries(await (await fetch("/data")).json());
+  } catch {
+    problem = [el("p", "The dashboard server is not answering.", "state late problem")];
+  }
+  // While the server is away, the charts it sent last stay on screen.
+  if (shown.length || problem.length)
+    main.replaceChildren(...problem, ...shown.map(([name, samples]) => computer(name, samples)));
+  setTimeout(refresh, 1000);
+}
+refresh();
+</script>
+</html>

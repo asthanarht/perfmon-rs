@@ -6,7 +6,7 @@ A native Windows performance monitor in Rust. It is a modern alternative to Perf
 
 ![Finding what is slowing down a PC with perfmon-rs](docs/images/demo.gif)
 
-[Download](https://github.com/asthanarht/perfmon-rs/releases/latest) · [Watch the demo with captions (MP4)](https://github.com/asthanarht/perfmon-rs/releases/latest/download/perfmon-rs-demo.mp4) · [Read the wiki](https://github.com/asthanarht/perfmon-rs/wiki)
+[Download](https://github.com/asthanarht/perfmon-rs/releases/latest) · [Watch the demo with captions (MP4)](https://github.com/asthanarht/perfmon-rs/releases/latest/download/perfmon-rs-demo.mp4) · [Watch streaming to a dashboard (MP4)](https://github.com/asthanarht/perfmon-rs/releases/latest/download/perfmon-rs-stream-to-url.mp4) · [Read the wiki](https://github.com/asthanarht/perfmon-rs/wiki)
 
 ## Features
 
@@ -151,6 +151,8 @@ scrape_configs:
 The server listens on `127.0.0.1` only. `--bind 0.0.0.0` allows remote scraping, but there is no authentication or encryption, so restrict access with a firewall.
 
 ## Stream to URL
+
+See it with a live dashboard, step by step, in [the wiki](https://github.com/asthanarht/perfmon-rs/wiki/Stream-to-URL).
 
 Choose **Metrics > Stream to URL…**, or use `--push-url`. **Test URL** gets a token if one is needed, sends one marked sample and shows the reply. While streaming, the toolbar shows the last HTTP status.
 

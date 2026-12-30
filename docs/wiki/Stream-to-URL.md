@@ -1,45 +1,150 @@
 # Stream to URL
 
-`perfmon-rs` can send samples to a web service as they are collected, as JSON in HTTP POST requests.
+`perfmon-rs` can send readings to a web address as it collects them, with the processes behind any unusual reading. Use it to watch a computer from a browser, or to feed your own monitoring service.
 
-## Try it on your own computer
+[![perfmon-rs streaming to a live dashboard](../images/stream-demo.gif)](https://github.com/asthanarht/perfmon-rs/releases/latest/download/perfmon-rs-stream-to-url.mp4)
 
-Save this as `receiver.py`. It needs only Python:
+**[Watch the full video (MP4, 2 minutes, captions, no sound)](https://github.com/asthanarht/perfmon-rs/releases/latest/download/perfmon-rs-stream-to-url.mp4)**
 
-```python
-from http.server import BaseHTTPRequestHandler, HTTPServer
-import json
+On this page:
 
-class Receiver(BaseHTTPRequestHandler):
-    def do_POST(self):
-        batch = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        for sample in batch["samples"]:
-            print(sample["timestamp_utc"], sample["counters"], flush=True)
-        self.send_response(204)
-        self.end_headers()
+- [Example: why is the office PC slow?](#example-why-is-the-office-pc-slow)
+- [Without a window](#without-a-window)
+- [From other computers](#from-other-computers)
+- [What is sent](#what-is-sent)
+- [Authentication](#authentication)
 
-HTTPServer(("127.0.0.1", 8080), Receiver).serve_forever()
-```
+## Example: why is the office PC slow?
 
-Run `python receiver.py`, and in another console:
+A PC in the office slows down now and then, and by the time someone looks, it is fine again. Here `perfmon-rs` sends its readings to a small dashboard, which keeps them and names the likely cause.
+
+The dashboard is in the repository, and you can follow every step on one computer. The screenshots and results below are from a real run on one PC, named `OFFICE-PC` for the example.
+
+You need [perfmon-rs](Installation.md) and Python 3.9 or later.
+
+### 1. Start the dashboard
+
+In PowerShell, download the two files of the [example](https://github.com/asthanarht/perfmon-rs/tree/main/examples/stream-dashboard) into a new folder, choose a secret and start it:
 
 ```powershell
-perfmon-rs --headless -c "\Processor(_Total)\% Processor Time" --push-url http://127.0.0.1:8080/ -d 5
+mkdir stream-dashboard
+cd stream-dashboard
+$from = "https://raw.githubusercontent.com/asthanarht/perfmon-rs/main/examples/stream-dashboard"
+Invoke-WebRequest "$from/dashboard.py" -OutFile dashboard.py
+Invoke-WebRequest "$from/dashboard.html" -OutFile dashboard.html
+
+$env:PERFMON_WEBHOOK_TOKEN = "choose-a-secret"
+python dashboard.py
 ```
 
-The receiver prints:
+**Result:** it prints its address. Leave it running, and open the address in a browser.
 
 ```text
-2026-12-30T04:18:05.265Z {'\\Processor(_Total)\\% Processor Time': 24.86786012405323}
-2026-12-30T04:18:06.265Z {'\\Processor(_Total)\\% Processor Time': 23.787086967623374}
+Dashboard: http://127.0.0.1:8080/
 ```
 
-## In the window
+The dashboard accepts readings only from senders that know the secret. It saves them in `samples.db`, in the same folder.
 
-1. Choose **Metrics ▼ > Stream to URL…**.
-2. Type the URL and choose how to authenticate.
-3. Set **Flush interval**, the time between requests, and choose **All samples** or **Anomalies only**.
-4. Choose **Test URL**, then **Start streaming**.
+### 2. Choose what to watch
+
+Start `perfmon-rs`, choose **Add counters**, and add:
+
+- `\Processor(_Total)\% Processor Time`
+- `\Memory\Available MBytes`
+- `\PhysicalDisk(_Total)\Disk Bytes/sec`
+
+### 3. Open Stream to URL
+
+Choose **Metrics ▼ > Stream to URL…**.
+
+![The Metrics menu, with Stream to URL at the bottom](../images/stream-menu.png)
+
+### 4. Fill it in and test it
+
+| Field | Value |
+|---|---|
+| **URL** | `http://127.0.0.1:8080/ingest` |
+| **Authentication** | **Bearer Token** |
+| **Token** | The secret from step 1 |
+| **Flush interval** | `2000` ms, the time between requests |
+
+Leave **All samples** selected, and choose **Test URL**.
+
+**Result:** the dashboard's own reply appears. A wrong secret shows `HTTP 401` and `Wrong or missing token.` instead.
+
+![Test URL showing HTTP 200 OK and the reply of the dashboard](../images/stream-test.png)
+
+### 5. Start streaming
+
+Choose **Start streaming**, then **Close**.
+
+**Result:** the toolbar shows **Streaming: 200**, the last HTTP status, and the readings appear in the browser.
+
+![perfmon-rs on the left, the dashboard with the same three counters on the right](../images/stream-live.png)
+
+### 6. Slow the computer down
+
+Wait about 20 seconds, so that `perfmon-rs` learns what is normal. Then start something heavy: export a video, build a project or compress a large folder. In this run it was a video conversion with `ffmpeg`.
+
+**Result:** the dashboard marks the unusual readings and names the process using the most of each resource. Here the processor reached 81.7% at 21:35:11, and `ffmpeg.exe` was using 74%.
+
+![A processor spike on both sides, with ffmpeg.exe named as the top process](../images/stream-spike.png)
+
+The top process is a strong lead, not proof. When work is spread over many small processes, it names only the largest.
+
+### 7. Stop the dashboard
+
+Press `Ctrl+C` in the dashboard's console, to see what happens when a server goes down.
+
+**Result:** the toolbar shows **Stream failing**, and **Stream to URL…** gives the reason. `perfmon-rs` keeps collecting and holds the readings.
+
+![Stream failing in perfmon-rs, and no data on the dashboard](../images/stream-offline.png)
+
+### 8. Start it again
+
+Run `python dashboard.py` again in the same console.
+
+**Result:** after the next retry, within 30 seconds, the held readings arrive and the charts have no gap. In this run, 36 batches were delivered and none dropped.
+
+![Streaming again, with complete charts](../images/stream-recovered.png)
+
+A short outage like this one, of about 15 seconds, loses nothing. In a longer one, a batch is dropped after five failed tries, while the rest wait: a 100-second outage lost 2 of 190 readings. Up to 512 readings are held, about 8 minutes at one per second.
+
+## Without a window
+
+On a server, or in a script, the same example is one command. Set the secret in this console too:
+
+```powershell
+$env:PERFMON_WEBHOOK_TOKEN = "choose-a-secret"
+perfmon-rs --headless `
+  -c "\Processor(_Total)\% Processor Time" `
+  -c "\Memory\Available MBytes" `
+  -c "\PhysicalDisk(_Total)\Disk Bytes/sec" `
+  --push-url http://127.0.0.1:8080/ingest `
+  --push-token-env PERFMON_WEBHOOK_TOKEN `
+  -d 60
+```
+
+**Result**, from a run where the dashboard was stopped for 15 seconds:
+
+```text
+Streaming to http://127.0.0.1:8080/ingest
+Push failed: Could not connect: No connection could be made because the target machine actively refused it. (os error 10061)
+Push works again
+Batches delivered: 31, dropped: 0
+```
+
+All the readings were in `samples.db` afterwards, one per second, with no gap. `-d 60` stops after 60 seconds; leave it out to run until you press `Ctrl+C`.
+
+To send only the unusual readings, add `--push-anomalies-only`.
+
+## From other computers
+
+The example dashboard answers only its own computer. To collect from others, put it behind a web server with HTTPS, such as Caddy or nginx, and use its `https://` address as the URL. Each computer then appears under its own name.
+
+`perfmon-rs` refuses to send a secret to another computer over plain `http`, because anyone on the network could read it. The dashboard page itself has no sign-in, so let only people you trust reach it.
+
+To use your own service instead, accept the JSON below and answer with any 2xx status.
 
 ## What is sent
 
