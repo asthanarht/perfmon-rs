@@ -40,7 +40,7 @@ perfmon-rs --headless --collector-set "Nightly disk check"
 
 ## Where it is kept
 
-Everything is in `%LOCALAPPDATA%\perfmon-rs`:
+Everything is in `%LOCALAPPDATA%\perfmon-rs`. A copy installed as an MSIX package uses `%LOCALAPPDATA%\Packages\Asthanarht.perfmon-rs_dvnea5hnjxayp\LocalCache\Local\perfmon-rs` instead, which Windows deletes when you uninstall it. The folder contains:
 
 | Path | Contents |
 |---|---|

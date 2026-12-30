@@ -120,7 +120,7 @@ Choose **New collector set…** in the tree to save the counters you are looking
 
 A set runs as a separate `perfmon-rs --headless` process, so it carries on when the window closes. It stops when you say so, or at its time or size limit. New sets stop at 100 MB unless you change that.
 
-Everything is in `%LOCALAPPDATA%\perfmon-rs`:
+Everything is in `%LOCALAPPDATA%\perfmon-rs`. A copy installed as an MSIX package uses `%LOCALAPPDATA%\Packages\Asthanarht.perfmon-rs_dvnea5hnjxayp\LocalCache\Local\perfmon-rs` instead, which Windows deletes when you uninstall it. The folder contains:
 
 | Path | Contents |
 |---|---|
@@ -377,6 +377,10 @@ Drift below about 30 ms per minute is within the noise of a 30 s trace. Worst ji
 | `crates/perfmon-ui` | The `perfmon-rs` executable: window, profiles, collector sets, search and command line |
 
 Run `cargo test --workspace` to test. The PDH tests read real counters, so they need Windows.
+
+## Privacy
+
+The app sends nothing to its developer. See the [privacy policy](PRIVACY.md).
 
 ## License
 

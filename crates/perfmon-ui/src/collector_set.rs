@@ -17,7 +17,7 @@ use std::{
 use chrono::{Datelike, NaiveDateTime};
 
 use crate::{
-    format,
+    format, package,
     profile::{CollectSettings, Profile},
 };
 
@@ -114,10 +114,8 @@ pub fn file_name(name: &str) -> String {
 
 impl Store {
     pub fn open() -> Result<Self, String> {
-        let local = std::env::var_os("LOCALAPPDATA").filter(|p| !p.is_empty());
-        let local = local.ok_or("LOCALAPPDATA is not set")?;
         Ok(Self {
-            root: Path::new(&local).join("perfmon-rs"),
+            root: package::data_folder(&local_app_data()?),
         })
     }
 
@@ -290,7 +288,7 @@ impl Store {
     }
 
     pub fn schedule(&self, name: &str, schedule: Schedule) -> Result<(), String> {
-        let program = std::env::current_exe().map_err(|e| e.to_string())?;
+        let program = package::stable_program(&local_app_data()?).map_err(|e| e.to_string())?;
         let xml = task_xml(&program, name, schedule);
         let bytes: Vec<u8> = std::iter::once(0xfeff)
             .chain(xml.encode_utf16())
@@ -320,6 +318,11 @@ impl Store {
         let text = String::from_utf8_lossy(&output.stdout);
         Ok(parse_task(&text.replace('\0', "")))
     }
+}
+
+fn local_app_data() -> Result<PathBuf, String> {
+    let local = std::env::var_os("LOCALAPPDATA").filter(|p| !p.is_empty());
+    Ok(local.ok_or("LOCALAPPDATA is not set")?.into())
 }
 
 fn files(folder: &Path) -> impl Iterator<Item = PathBuf> {

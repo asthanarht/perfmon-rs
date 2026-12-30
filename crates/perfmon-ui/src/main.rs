@@ -9,6 +9,8 @@ mod headless;
 mod icon;
 #[allow(unsafe_code)]
 mod notification;
+#[allow(unsafe_code)]
+mod package;
 mod profile;
 mod search;
 mod ui;
