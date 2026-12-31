@@ -1,9 +1,13 @@
 # Installation
 
-Download the zip for your processor from the [latest release](https://github.com/asthanarht/perfmon-rs/releases/latest), unpack it and run `perfmon-rs.exe`. There is nothing to install, and it does not need administrator rights.
+Get it free from the [Microsoft Store](https://apps.microsoft.com/detail/9N4567CW19SB). The Store picks the right version for your processor and keeps it up to date.
+
+Or use the zip, with nothing to install: download the one for your processor from the [latest release](https://github.com/asthanarht/perfmon-rs/releases/latest), unpack it and run `perfmon-rs.exe`.
+
+Neither needs administrator rights. Collector sets made in one version do not appear in the other.
 
 - `windows-x64` is for Intel and AMD processors, `windows-arm64` for ARM.
-- The executables are not signed, so Windows may warn you the first time. `SHA256SUMS.txt` in the release has the checksums.
+- The executables in the zip are not signed, so Windows may warn you the first time. `SHA256SUMS.txt` in the release has the checksums.
 
 ## Check the download
 
@@ -15,7 +19,7 @@ Compare the result with the line for that file in `SHA256SUMS.txt`.
 
 ## Use it from any folder
 
-Copy `perfmon-rs.exe` to a folder on your `PATH`. The examples in this wiki assume you have; otherwise write `.\perfmon-rs` in the folder that holds it.
+The Store version adds the `perfmon-rs` command for you. With the zip, copy `perfmon-rs.exe` to a folder on your `PATH`. The examples in this wiki assume you have; otherwise write `.\perfmon-rs` in the folder that holds it.
 
 ```powershell
 perfmon-rs --version
@@ -23,7 +27,9 @@ perfmon-rs --version
 
 ## Remove it
 
-Delete `perfmon-rs.exe`. If you made data collector sets, first delete any schedules in the window, then delete `%LOCALAPPDATA%\perfmon-rs`, which holds the sets and their recordings.
+**Store version:** delete any schedules in the window first, then uninstall it from Windows Settings. Uninstalling also deletes its collector sets and recordings.
+
+**Zip version:** delete `perfmon-rs.exe`. If you made data collector sets, first delete any schedules in the window, then delete `%LOCALAPPDATA%\perfmon-rs`, which holds the sets and their recordings.
 
 ## Build from source
 

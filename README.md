@@ -6,7 +6,9 @@ A native Windows performance monitor in Rust. It is a modern alternative to Perf
 
 ![Finding what is slowing down a PC with perfmon-rs](docs/images/demo.gif)
 
-[Download](https://github.com/asthanarht/perfmon-rs/releases/latest) · [Watch the demo with captions (MP4)](https://github.com/asthanarht/perfmon-rs/releases/latest/download/perfmon-rs-demo.mp4) · [Watch streaming to a dashboard (MP4)](https://github.com/asthanarht/perfmon-rs/releases/latest/download/perfmon-rs-stream-to-url.mp4) · [Read the wiki](https://github.com/asthanarht/perfmon-rs/wiki)
+<a href="https://apps.microsoft.com/detail/9N4567CW19SB"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get perfmon-rs from the Microsoft Store" width="200"></a>
+
+[Download the zip](https://github.com/asthanarht/perfmon-rs/releases/latest) · [Watch the demo with captions (MP4)](https://github.com/asthanarht/perfmon-rs/releases/latest/download/perfmon-rs-demo.mp4) · [Watch streaming to a dashboard (MP4)](https://github.com/asthanarht/perfmon-rs/releases/latest/download/perfmon-rs-stream-to-url.mp4) · [Read the wiki](https://github.com/asthanarht/perfmon-rs/wiki)
 
 ## Features
 
@@ -51,10 +53,14 @@ A native Windows performance monitor in Rust. It is a modern alternative to Perf
 
 ## Install
 
-Download the zip for your processor from the [latest release](https://github.com/asthanarht/perfmon-rs/releases/latest), unpack it and run `perfmon-rs.exe`. There is nothing to install, and it does not need administrator rights.
+Get it free from the [Microsoft Store](https://apps.microsoft.com/detail/9N4567CW19SB). The Store picks the right version for your processor and keeps it up to date.
+
+Or use the zip, with nothing to install: download the one for your processor from the [latest release](https://github.com/asthanarht/perfmon-rs/releases/latest), unpack it and run `perfmon-rs.exe`.
+
+Neither needs administrator rights. Collector sets made in one version do not appear in the other.
 
 - `windows-x64` is for Intel and AMD processors, `windows-arm64` for ARM.
-- The executables are not signed, so Windows may warn you the first time. `SHA256SUMS.txt` in the release has the checksums.
+- The executables in the zip are not signed, so Windows may warn you the first time. `SHA256SUMS.txt` in the release has the checksums.
 
 ## Build
 
